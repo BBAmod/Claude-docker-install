@@ -1,4 +1,4 @@
-# Claude Code Docker
+# Claude Code in Docker
 
 Run Claude Code in Docker with WeChat integration and third-party API support.
 在 Docker 中运行 Claude Code，支持微信接入和第三方 API。
