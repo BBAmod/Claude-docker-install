@@ -1,0 +1,45 @@
+#fnos飞牛上运行正常, 所有都跑完了运行下这句就可以微信扫码了，扫一次后重启就不用扫了 wechat-acp --agent claude --cwd /workspace
+services:
+  debian-claude:
+    image: debian:12-slim
+    container_name: debian-claude
+    restart: unless-stopped
+    ports:
+      - "6122:22"
+    environment:
+      - ANTHROPIC_DEFAULT_OPUS_MODEL=lc1 #lc1改你自己模型名称
+      - ANTHROPIC_DEFAULT_SONNET_MODEL=lc1
+      - ANTHROPIC_DEFAULT_HAIKU_MODEL=lc1
+      - ANTHROPIC_DEFAULT_FABLE_MODEL=lc1
+      - ANTHROPIC_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      - ANTHROPIC_BASE_URL=http://192.168.1.556:66222 #change to your ip
+      - http_proxy=http://192.168.1.6:31081 #代理换自己的去
+      - https_proxy=http://192.168.1.6:31081
+      - HTTP_PROXY=http://192.168.1.6:31081
+      - HTTPS_PROXY=http://192.168.1.6:31081
+      - no_proxy=localhost,127.0.0.1,192.168.1.6
+      - NO_PROXY=localhost,127.0.0.1,192.168.1.6
+    volumes:
+      - ./workspace:/workspace
+      - ./claude-config:/root/.claude
+      - ./wechat-acp:/root/.wechat-acp #微信持久化也做了
+      - ./node_modules_cache:/usr/lib/node_modules   # npm 全局包持久化
+      #- ./claude-config-json:/root/.claude.json # 全局配置文件
+    working_dir: /workspace
+    command: >
+      bash -c "
+      apt-get update &&
+      apt-get install -y openssh-server curl &&
+      curl -fsSL https://deb.nodesource.com/setup_22.x | bash - &&
+      apt-get install -y nodejs &&
+      if ! command -v claude &> /dev/null; then
+        npm install -g @anthropic-ai/claude-code;
+      fi &&
+      if ! command -v wechat-acp &> /dev/null; then
+        npm install -g wechat-acp;
+      fi &&
+      mkdir -p /run/sshd &&
+      echo 'root:5934451' | chpasswd &&
+      sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config &&
+      wechat-acp --agent claude --cwd /workspace --daemon &&
+      /usr/sbin/sshd -D"
