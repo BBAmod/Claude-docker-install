@@ -39,7 +39,7 @@ services:
         npm install -g wechat-acp;
       fi &&
       mkdir -p /run/sshd &&
-      echo 'root:5934451' | chpasswd &&
+      echo 'root:xxxxxxxx' | chpasswd &&
       sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config &&
       wechat-acp --agent claude --cwd /workspace --daemon &&
       /usr/sbin/sshd -D"
